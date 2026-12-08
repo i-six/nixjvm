@@ -1,0 +1,8 @@
+/target/
+/example/build/
+/example/.gradle/
+/example/run/
+/example/src/
+/example/gradle-8.10-bin.zip
+*.iml
+.idea/

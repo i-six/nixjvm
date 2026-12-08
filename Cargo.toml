@@ -1,0 +1,15 @@
+[package]
+name = "nixjvm"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Compile Minecraft Fabric mods written in Nix expression syntax"
+
+[dependencies]
+rnix = "0.11.0"
+rowan = "0.15"
+
+[profile.release]
+lto = true
+strip = true
+codegen-units = 1

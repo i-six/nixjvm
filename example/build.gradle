@@ -1,0 +1,31 @@
+plugins {
+    id 'fabric-loom' version '1.7.4'
+}
+
+def modJsonFile = file('src/main/resources/fabric.mod.json')
+def modJson = modJsonFile.exists()
+        ? new groovy.json.JsonSlurper().parse(modJsonFile)
+        : [id: 'nixjvm-mod', version: '0.0.0']
+
+version = modJson.version
+group = 'nixjvm'
+base { archivesName = modJson.id }
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    minecraft 'com.mojang:minecraft:1.21.1'
+    mappings 'net.fabricmc:yarn:1.21.1+build.3:v2'
+    modImplementation 'net.fabricmc:fabric-loader:0.16.14'
+    modImplementation 'net.fabricmc.fabric-api:fabric-api:0.116.19+1.21.1'
+}
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(21) }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+}
