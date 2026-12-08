@@ -6,26 +6,23 @@ Write Minecraft Fabric mods using Nix expression syntax. One `.nix` file becomes
 
 - Rust (rustc, cargo)
 - Java 21 (JDK, Gradle 8.10 won't run on newer versions)
-- Gradle (8.10 or compatible)
 
-## Install
+## Install and Quickstart
 
-```bash
+Clone the repository, build the compiler, and run the example mod:
+
+git clone https://github.com/i-six/nixjvm
+cd nixjvm
 cargo build --release
 cp target/release/nixjvm ~/.local/bin/
-```
 
-## Quickstart
+The `example/` folder is a full working mod and your starter template. Copy it to start your own project:
 
-```bash
 cp -r example mymod && cd mymod
 micro mod.nix
 nixjvm compile mod.nix --out .
 ./gradlew build
 ./gradlew runClient
-```
-
-`example/` is a full working mod (block, item, recipes, right-click events) and doubles as the starter template — copy it.
 
 ## The language
 
