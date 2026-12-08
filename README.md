@@ -11,18 +11,22 @@ Write Minecraft Fabric mods using Nix expression syntax. One `.nix` file becomes
 
 Clone the repository, build the compiler, and run the example mod:
 
+```bash
 git clone https://github.com/i-six/nixjvm
 cd nixjvm
 cargo build --release
 cp target/release/nixjvm ~/.local/bin/
+```
 
 The `example/` folder is a full working mod and your starter template. Copy it to start your own project:
 
+```bash
 cp -r example mymod && cd mymod
 micro mod.nix
 nixjvm compile mod.nix --out .
 ./gradlew build
 ./gradlew runClient
+```
 
 ## The language
 
