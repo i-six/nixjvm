@@ -1,8 +1,8 @@
-//! IR -> fabric.mod.json + asset/datapack JSON. All maps are BTreeMaps: byte-stable output.
-
 use crate::emit::jq;
 use crate::lower::{Mod, Recipe};
 use std::collections::BTreeMap;
+use std::path::Path;
+use std::fs;
 
 pub fn files(m: &Mod, java_src: &str) -> BTreeMap<String, String> {
     let mut f = BTreeMap::new();
@@ -63,6 +63,32 @@ pub fn files(m: &Mod, java_src: &str) -> BTreeMap<String, String> {
         format!("{{\n{}\n}}\n", entries.join(",\n")),
     );
     f
+}
+
+pub fn copy_textures(base: &Path, out: &Path, ns: &str) -> Result<usize, String> {
+    let src = base.join("textures");
+    if !src.is_dir() {
+        return Ok(0);
+    }
+    let dst = out.join(format!("src/main/resources/assets/{ns}/textures"));
+    let mut count = 0;
+    copy_textures_dir(&src, &dst, &mut count)?;
+    Ok(count)
+}
+
+fn copy_textures_dir(src: &Path, dst: &Path, count: &mut usize) -> Result<(), String> {
+    for entry in fs::read_dir(src).map_err(|e| format!("read {}: {e}", src.display()))? {
+        let entry = entry.map_err(|e| e.to_string())?;
+        let from = entry.path();
+        if from.is_dir() {
+            copy_textures_dir(&from, &dst.join(entry.file_name()), count)?;
+        } else if from.extension().and_then(|s| s.to_str()) == Some("png") {
+            fs::create_dir_all(dst).map_err(|e| e.to_string())?;
+            fs::copy(&from, dst.join(entry.file_name())).map_err(|e| format!("copy {}: {e}", from.display()))?;
+            *count += 1;
+        }
+    }
+    Ok(())
 }
 
 fn mod_json(m: &Mod) -> String {

@@ -1,0 +1,46 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            asset: nixjvm-linux-x86_64.tar.gz
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-musl
+            asset: nixjvm-linux-x86_64-musl.tar.gz
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            asset: nixjvm-macos-aarch64.tar.gz
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            asset: nixjvm-windows-x86_64.tar.gz
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - name: musl linker
+        if: matrix.target == 'x86_64-unknown-linux-musl'
+        run: sudo apt-get update && sudo apt-get install -y musl-tools
+      - run: cargo build --release --locked --target ${{ matrix.target }}
+      - name: Package
+        shell: bash
+        run: |
+          mkdir -p staging/nixjvm
+          cp target/${{ matrix.target }}/release/nixjvm* staging/nixjvm/
+          cp -r template README.md LICENSE staging/nixjvm/
+          tar czf ${{ matrix.asset }} -C staging nixjvm
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ matrix.asset }}
